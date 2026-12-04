@@ -1,31 +1,30 @@
-# Unity Packages & Utilities
+# Unity Packages & Utilities (`com.nicorueda.tools`)
 
-[![Unity](https://img.shields.io/badge/Unity-2021%2B-black?logo=unity)](https://unity.com/)
+[![Unity](https://img.shields.io/badge/Unity-2021.3%2B-black?logo=unity)](https://unity.com/)
 [![C#](https://img.shields.io/badge/C%23-10.0-purple?logo=csharp)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+[![UPM](https://img.shields.io/badge/UPM-v1.0.0-blue)](https://github.com/NicoRuedaA/Unity-Packages/releases)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-A collection of reusable Unity utilities covering common architecture patterns and editor productivity tools. Designed to be dropped into any project via UPM or manual install.
+A lightweight, production-ready **Unity Package Manager (UPM)** package providing thread-safe Singletons, Editor project bootstrapping tools, and a cross-platform `TextFileReader` component.
 
 ---
 
-## 📦 What's included
+## 📦 What's Included
 
-### Singleton System
+### 1. Singleton System (`Runtime/Singleton`)
 
-Thread-safe Singleton implementations for Unity — covering both MonoBehaviour and plain C# classes.
+Thread-safe Singleton implementations for Unity — covering both `MonoBehaviour` and pure C# classes, with explicit initialization lifecycle tracking (`None → Initializing → Initialized`) to prevent double initialization.
 
-| Class | Use case |
+| Class | Use Case |
 |---|---|
-| `ISingleton` | Base interface — enforces consistent structure |
-| `MonoSingleton<T>` | Scene-scoped singleton, destroyed on scene change |
-| `PersistentMonoSingleton<T>` | Global manager, survives scene loads (`DontDestroyOnLoad`) |
-| `Singleton<T>` | Pure C# singleton, thread-safe, no MonoBehaviour dependency |
-
-All implementations track initialization state (`None` → `Initializing` → `Initialized`) to prevent double-init bugs.
-
-**Usage:**
+| `ISingleton` | Base interface enforcing consistent lifecycle (`InitializeSingleton`, `ClearSingleton`) |
+| `Singleton<T>` | Pure C# thread-safe singleton with `syncRoot` locking (no `MonoBehaviour` dependency) |
+| `MonoSingleton<T>` | Scene-scoped `MonoBehaviour` singleton, destroyed on scene change |
+| `PersistentMonoSingleton<T>` | Global manager surviving scene loads (`DontDestroyOnLoad`) |
 
 ```csharp
+using UnityCommunity.UnitySingleton;
+
 public class GameManager : PersistentMonoSingleton<GameManager>
 {
     protected override void OnInitialized()
@@ -38,75 +37,88 @@ public class GameManager : PersistentMonoSingleton<GameManager>
 GameManager.Instance.DoSomething();
 ```
 
----
+### 2. Editor Bootstrapping Tools (`Editor/`)
 
-### Editor Tools (`/Tools`)
+Editor-only assembly (`NicoRueda.Tools.Editor`) with menu shortcuts to bootstrap new Unity projects in seconds:
 
-Custom Editor menu extensions to automate common Unity project setup tasks.
+- **`Tools > Setup > Create Default Folders`** (`FolderSetup.cs`) — Creates `Assets/_Project/{Scripts,Art,Scenes,Prefabs}` and refreshes the AssetDatabase.
+- **`Tools > Setup > Load New Manifest`** (`PackageInstaller.cs`) — Fetches a template `Packages/manifest.json` from a GitHub Gist and resolves UPM packages.
+- **`Tools > Setup > Packages > ...`** (`ToolsMenu.cs`) — One-click UPM install for Input System, Post Processing, and Cinemachine.
 
-- **Create Default Folders** — `Tools > Setup > Create Default Folders`  
-  Generates the standard `_Project/Scripts`, `Art`, `Scenes`, `Prefabs` structure in one click.
-- **Manifest Sync** — Pulls and replaces `manifest.json` directly from a GitHub Gist.
-- **Quick Package Install** — One-click install for Input System, Post Processing, and Cinemachine from the top menu.
+### 3. Text File Reader (`Runtime/TextReader`)
 
----
+`TextFileReader` (`NicoRueda.Tools`) parses any assigned `TextAsset` into non-empty lines across Windows (`\r\n`), macOS, and Linux (`\n`) line endings, updating live in the Inspector via `OnValidate` and exposing `IReadOnlyList<string> Lines`.
 
-### Text File Reader (`/Text file reader`)
+```csharp
+using NicoRueda.Tools;
 
-A lightweight component for reading and parsing text assets at edit-time or runtime.
-
-- Assign any `TextAsset` and the component automatically splits it into a `string[]` by line.
-- Uses `OnValidate` for instant Inspector preview — no need to enter Play Mode to verify the data.
-
----
-
-## Installation
-
-**Option A — Via UPM (Git URL):**
-
-In Unity: `Window > Package Manager > + > Add package from git URL`:
-
-```
-https://github.com/NicoRuedaA/Unity-Packages.git
+// Access parsed lines at runtime:
+foreach (string line in textFileReader.Lines)
+{
+    Debug.Log(line);
+}
 ```
 
-**Option B — Manual:**
+---
 
-Clone or download the repo and copy the desired folder into your project's `Assets/` directory.
+## 🚀 Installation
+
+### Option A — Via Unity Package Manager (Recommended)
+
+In Unity: **`Window > Package Manager > + > Add package from git URL...`**
+
+```text
+https://github.com/NicoRuedaA/Unity-Packages.git#v1.0.0
+```
+
+Or add directly to your project's `Packages/manifest.json`:
+
+```json
+{
+  "dependencies": {
+    "com.nicorueda.tools": "https://github.com/NicoRuedaA/Unity-Packages.git#v1.0.0"
+  }
+}
+```
+
+### Option B — Samples
+
+Once installed in Package Manager, open the **Samples** tab on **NicoRueda Unity Tools** to import the Singleton sample scripts.
 
 ---
 
-## Project Structure
+## 🗂️ Package Structure
 
-```
+```text
 Unity-Packages/
-├── Tools/                  # Editor menu extensions
-│   ├── FolderSetup.cs      # Default folder creator
-│   ├── ManifestSync.cs     # manifest.json updater
-│   └── QuickPackages.cs    # One-click package installer
-├── UnitySingleton/         # Singleton implementations
-│   ├── ISingleton.cs
-│   ├── MonoSingleton.cs
-│   ├── PersistentMonoSingleton.cs
-│   └── Singleton.cs
-└── TextFileReader/         # Text asset component
-    └── TextReader.cs
+├── package.json                        # UPM manifest (com.nicorueda.tools)
+├── LICENSE                             # MIT License
+├── CHANGELOG.md
+├── Runtime/
+│   ├── NicoRueda.Tools.Runtime.asmdef
+│   ├── Singleton/
+│   │   ├── ISingleton.cs
+│   │   ├── Singleton.cs
+│   │   ├── MonoSingleton.cs
+│   │   └── PersistentMonoSingleton.cs
+│   └── TextReader/
+│       └── TextFileReader.cs
+├── Editor/
+│   ├── NicoRueda.Tools.Editor.asmdef   # Editor-only platform constraint
+│   ├── FolderSetup.cs
+│   ├── PackageInstaller.cs
+│   └── ToolsMenu.cs
+├── Samples~/
+│   └── SingletonSamples/
+└── Tests/
+    └── Editor/
+        ├── NicoRueda.Tools.Tests.asmdef
+        ├── SingletonTests.cs
+        └── TextFileReaderTests.cs
 ```
 
-> Note: Folder names may vary slightly — check the repo tree for the actual structure.
-
 ---
 
-## Context
+## 📄 License
 
-Built to solve repetitive setup tasks across multiple Unity projects. The Singleton system in particular was extracted from production use in [Mobalike](https://github.com/NicoRuedaA/Mobalike) to be reusable across projects.
-
----
-
-## License
-
-MIT — free to use in personal and commercial projects.
-
----
-
-Developed by [Nico Rueda](https://github.com/NicoRuedaA)
+Distributed under the [MIT License](LICENSE).

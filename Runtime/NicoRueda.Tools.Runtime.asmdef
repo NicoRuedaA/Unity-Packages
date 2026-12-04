@@ -1,0 +1,14 @@
+{
+  "name": "NicoRueda.Tools.Runtime",
+  "rootNamespace": "NicoRueda.Tools",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideLanguageVersion": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

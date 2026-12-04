@@ -1,0 +1,31 @@
+{
+  "name": "com.nicorueda.tools",
+  "version": "1.0.0",
+  "displayName": "NicoRueda Unity Tools",
+  "description": "Reusable Unity UPM utilities: thread-safe Singleton system, Editor bootstrapping tools, and a cross-platform TextFileReader.",
+  "unity": "2021.3",
+  "license": "MIT",
+  "keywords": [
+    "unity",
+    "singleton",
+    "editor",
+    "tools",
+    "utilities",
+    "upm"
+  ],
+  "author": {
+    "name": "Nicolás Rueda",
+    "url": "https://nicorueda.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NicoRuedaA/Unity-Packages.git"
+  },
+  "samples": [
+    {
+      "displayName": "Singleton Samples",
+      "description": "Example MonoSingleton and PersistentMonoSingleton usage scripts.",
+      "path": "Samples~/SingletonSamples"
+    }
+  ]
+}
